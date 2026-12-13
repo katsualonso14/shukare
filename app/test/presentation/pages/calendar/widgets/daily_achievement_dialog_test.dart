@@ -7,7 +7,7 @@ import 'package:mobile/domain/service/daily_achievement_service.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/pages/calendar/widgets/confetti_burst.dart';
 import 'package:mobile/presentation/pages/calendar/widgets/daily_achievement_dialog.dart';
-import 'package:mobile/presentation/pages/calendar/widgets/waking_mascot.dart';
+import 'package:mobile/presentation/pages/calendar/widgets/mascot_badge.dart';
 
 void main() {
   // 2024-01-17 は水曜日
@@ -254,7 +254,7 @@ void main() {
       await tester
           .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 7)));
       await tester.pumpAndSettle();
-      expect(find.byType(WakingMascot), findsOneWidget);
+      expect(find.byType(MascotBadge), findsOneWidget);
       expect(find.textContaining('🎉'), findsNothing);
       expect(find.text('🌿'), findsNothing);
     });
@@ -262,7 +262,7 @@ void main() {
     testWidgets('調整日はキャラクターを出さず雲のまま', (tester) async {
       await tester.pumpWidget(hostOf(achievementOf(WakeUpStatus.adjusted)));
       await tester.pumpAndSettle();
-      expect(find.byType(WakingMascot), findsNothing);
+      expect(find.byType(MascotBadge), findsNothing);
       expect(find.text(WakeUpStatus.adjusted.emoji), findsNWidgets(2));
     });
   });

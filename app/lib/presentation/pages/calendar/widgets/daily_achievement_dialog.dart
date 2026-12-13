@@ -8,7 +8,7 @@ import '../../../../domain/entity/persona_type.dart';
 import '../../../../domain/entity/wake_up_status.dart';
 import '../../../../domain/service/daily_achievement_service.dart';
 import 'confetti_burst.dart';
-import 'waking_mascot.dart';
+import 'mascot_badge.dart';
 
 /// 「今日どうだったか」をお披露目するモーダル。
 ///
@@ -382,8 +382,8 @@ class _HeaderEmoji extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isSuccess) {
-      // できた日はアプリのキャラクターが目を覚ます（絵文字では「このアプリに祝われた」にならない）
-      return WakingMascot(progress: controller, isMilestone: isMilestone);
+      // できた日は配布中のアイコンのキャラが祝いに来る（絵文字では「このアプリに祝われた」にならない）
+      return MascotBadge(progress: controller, isMilestone: isMilestone);
     }
 
     final text = Text(emoji, style: const TextStyle(fontSize: 44));
