@@ -61,10 +61,10 @@ void main() {
   });
 
   test('MBTI の選択を送り、未設定は none で送る', () async {
-    await service.logMbtiSelected('intj');
+    await service.logMbtiSelected('INTJ');
     await service.logMbtiSelected(null);
     expect(fake.logged, [
-      ['mbti_selected', {'mbti': 'intj'}],
+      ['mbti_selected', {'mbti': 'INTJ'}],
       ['mbti_selected', {'mbti': 'none'}],
     ]);
   });

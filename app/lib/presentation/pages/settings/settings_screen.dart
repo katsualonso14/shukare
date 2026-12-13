@@ -402,7 +402,7 @@ class _MbtiTile extends ConsumerWidget {
     }
     // 値が実際に変わったときだけ送る（同じ値で閉じたときは送らない）
     if (selected != currentMbti) {
-      await ref.read(analyticsServiceProvider).logMbtiSelected(selected?.name);
+      await ref.read(analyticsServiceProvider).logMbtiSelected(selected?.toJson());
     }
   }
 }

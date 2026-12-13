@@ -73,4 +73,17 @@ void main() {
     expect(fake.names, ['week_start_selected']);
     expect(fake.params.single, {'day': 'monday'});
   });
+
+  testWidgets('MBTI を選ぶと mbti_selected を MBTI コードで送る', (tester) async {
+    await pumpSettings(tester);
+    await tester.scrollUntilVisible(find.text('性格タイプ（MBTI）'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('性格タイプ（MBTI）'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('INTJ'));
+    await tester.pumpAndSettle();
+    expect(fake.names, ['mbti_selected']);
+    // 表示名（建築家）ではなく保存にも使うコードで送る。文言が変わっても集計が割れない
+    expect(fake.params.single, {'mbti': 'INTJ'});
+  });
 }
