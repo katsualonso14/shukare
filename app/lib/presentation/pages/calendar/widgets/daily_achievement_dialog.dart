@@ -107,6 +107,19 @@ class _DailyAchievementDialogState extends State<DailyAchievementDialog>
         : l10n.achievementStart;
   }
 
+  /// めくれる前の見出し（＝昨日までの自分）。めくれないときは null。
+  ///
+  /// 「7日連続」とだけ出すより、「6日連続」が「7日連続」に変わる瞬間を見せる方が
+  /// 今日の1日が数字を1つ進めたことが目に入る。1日目は前が無いのでめくらない。
+  String? _previousHeadline(AppLocalizations l10n) {
+    final a = widget.achievement;
+    if (!_isSuccess || a.streak < 2) return null;
+    final previous = a.streak - 1;
+    return previous >= 2
+        ? l10n.achievementStreak(previous)
+        : l10n.achievementStart;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -139,6 +152,7 @@ class _DailyAchievementDialogState extends State<DailyAchievementDialog>
                   ? (a.isMilestone ? '🎉' : _streakEmoji)
                   : WakeUpStatus.adjusted.emoji,
               headline: _headline(l10n),
+              previousHeadline: _previousHeadline(l10n),
               accent: accent,
               controller: _controller,
               isSuccess: _isSuccess,
@@ -210,6 +224,7 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.emoji,
     required this.headline,
+    required this.previousHeadline,
     required this.accent,
     required this.controller,
     required this.isSuccess,
@@ -217,6 +232,7 @@ class _Header extends StatelessWidget {
 
   final String emoji;
   final String headline;
+  final String? previousHeadline;
   final Color accent;
   final AnimationController controller;
   final bool isSuccess;
@@ -245,8 +261,10 @@ class _Header extends StatelessWidget {
             isSuccess: isSuccess,
           ),
           const SizedBox(height: 10),
-          Text(
-            headline,
+          _RollingHeadline(
+            headline: headline,
+            previousHeadline: previousHeadline,
+            controller: controller,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
@@ -256,6 +274,69 @@ class _Header extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 昨日の見出しが上へ抜け、今日の見出しが下から入る（数字がめくれる）。
+///
+/// めくれている間だけ2枚を重ね、前後は1枚しかツリーに置かない。
+/// 終わった後に古い見出しが透明で残ると、読み上げ（VoiceOver）が昨日の数字も読んでしまう。
+class _RollingHeadline extends StatelessWidget {
+  const _RollingHeadline({
+    required this.headline,
+    required this.previousHeadline,
+    required this.controller,
+    required this.style,
+  });
+
+  final String headline;
+  final String? previousHeadline;
+  final AnimationController controller;
+  final TextStyle? style;
+
+  /// 絵文字が弾み終わる頃にめくり始め、今日のドットが入る前に終える
+  static const _interval = Interval(0.15, 0.5, curve: Curves.easeInOutCubic);
+
+  @override
+  Widget build(BuildContext context) {
+    final previous = previousHeadline;
+    if (previous == null || MediaQuery.of(context).disableAnimations) {
+      return Text(headline, style: style);
+    }
+
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final v = controller.value;
+        if (v <= _interval.begin) return Text(previous, style: style);
+        if (v >= _interval.end) return Text(headline, style: style);
+
+        final t = _interval.transform(v);
+        // 文字の高さぶんだけ動かす。それ以上動かすと見出しの外へはみ出して見える
+        const travel = 28.0;
+        return ClipRect(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Transform.translate(
+                offset: Offset(0, -travel * t),
+                child: Opacity(
+                  opacity: 1 - t,
+                  child: Text(previous, style: style),
+                ),
+              ),
+              Transform.translate(
+                offset: Offset(0, travel * (1 - t)),
+                child: Opacity(
+                  opacity: t,
+                  child: Text(headline, style: style),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

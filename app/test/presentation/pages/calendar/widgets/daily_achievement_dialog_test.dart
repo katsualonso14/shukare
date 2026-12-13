@@ -32,8 +32,16 @@ void main() {
     );
   }
 
-  Widget hostOf(DailyAchievement achievement) {
+  Widget hostOf(
+    DailyAchievement achievement, {
+    bool disableAnimations = false,
+  }) {
     return MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(disableAnimations: disableAnimations),
+        child: child!,
+      ),
       locale: const Locale('ja'),
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -96,5 +104,58 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(todayCloudOpacity(tester), 1);
+  });
+
+  group('連続日数のめくれ', () {
+    testWidgets('できた日は前日の見出しから今日の見出しへめくれる', (tester) async {
+      await tester
+          .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 8)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('7日連続'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('8日連続'), findsOneWidget);
+      expect(find.text('7日連続'), findsNothing);
+    });
+
+    testWidgets('2日目は「はじめの1日」からめくれる', (tester) async {
+      await tester
+          .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 2)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('はじめの1日'), findsOneWidget);
+      expect(find.text('1日連続'), findsNothing);
+
+      await tester.pumpAndSettle();
+      expect(find.text('2日連続'), findsOneWidget);
+      expect(find.text('はじめの1日'), findsNothing);
+    });
+
+    testWidgets('節目は達成見出しへめくれる', (tester) async {
+      await tester
+          .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 7)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('6日連続'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('7日達成 🎉'), findsOneWidget);
+      expect(find.text('6日連続'), findsNothing);
+    });
+
+    testWidgets('1日目はめくれない', (tester) async {
+      await tester
+          .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 1)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('はじめの1日'), findsOneWidget);
+    });
+
+    testWidgets('視差効果を減らす設定では最初から今日の見出し', (tester) async {
+      await tester.pumpWidget(hostOf(
+        achievementOf(WakeUpStatus.success, streak: 8),
+        disableAnimations: true,
+      ));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('8日連続'), findsOneWidget);
+      expect(find.text('7日連続'), findsNothing);
+    });
   });
 }
