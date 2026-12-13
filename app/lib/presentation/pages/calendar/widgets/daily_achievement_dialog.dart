@@ -7,6 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entity/persona_type.dart';
 import '../../../../domain/entity/wake_up_status.dart';
 import '../../../../domain/service/daily_achievement_service.dart';
+import 'confetti_burst.dart';
+import 'mascot_badge.dart';
 
 /// 「今日どうだったか」をお披露目するモーダル。
 ///
@@ -90,20 +92,25 @@ class _DailyAchievementDialogState extends State<DailyAchievementDialog>
     super.dispose();
   }
 
-  /// 既存の _DailyFeedbackCard と同じ育ち方の絵文字を使う（表現を揃える）
-  String get _streakEmoji {
-    final n = widget.achievement.streak;
-    if (n >= 30) return '🌳';
-    if (n >= 2) return '🌿';
-    return '🌱';
-  }
-
   String _headline(AppLocalizations l10n) {
     final a = widget.achievement;
     if (!_isSuccess) return l10n.achievementAdjusted;
     if (a.isMilestone) return l10n.achievementMilestone(a.streak);
     return a.streak >= 2
         ? l10n.achievementStreak(a.streak)
+        : l10n.achievementStart;
+  }
+
+  /// めくれる前の見出し（＝昨日までの自分）。めくれないときは null。
+  ///
+  /// 「7日連続」とだけ出すより、「6日連続」が「7日連続」に変わる瞬間を見せる方が
+  /// 今日の1日が数字を1つ進めたことが目に入る。1日目は前が無いのでめくらない。
+  String? _previousHeadline(AppLocalizations l10n) {
+    final a = widget.achievement;
+    if (!_isSuccess || a.streak < 2) return null;
+    final previous = a.streak - 1;
+    return previous >= 2
+        ? l10n.achievementStreak(previous)
         : l10n.achievementStart;
   }
 
@@ -115,92 +122,120 @@ class _DailyAchievementDialogState extends State<DailyAchievementDialog>
         ? AppColors.warmGray
         : (a.isMilestone ? AppColors.roseDust : AppColors.primary);
 
+    // 紙吹雪はできた日だけ。調整日に降らせると「失敗扱いしない」前提が崩れる。
+    // 視差効果を減らす設定の人には、飛び散る動きそのものを出さない
+    final showConfetti =
+        _isSuccess && !MediaQuery.of(context).disableAnimations;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 400),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _Header(
-              emoji: _isSuccess
-                  ? (a.isMilestone ? '🎉' : _streakEmoji)
-                  : WakeUpStatus.adjusted.emoji,
-              headline: _headline(l10n),
-              accent: accent,
-              controller: _controller,
-              isSuccess: _isSuccess,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
-              child: Column(
-                children: [
-                  _WeekStrip(
-                    achievement: a,
-                    accent: accent,
-                    controller: _controller,
-                    isSuccess: _isSuccess,
-                  ),
-                  const SizedBox(height: 22),
-                  _Stats(
-                    achievement: a,
-                    personaType: widget.personaType,
-                    l10n: l10n,
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    widget.message,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.6,
-                        ),
-                  ),
-                ],
+      // カードの外まで舞わせる（カードの中に閉じ込めると小さく見える）
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          _card(context, l10n, a, accent),
+          if (showConfetti)
+            Positioned.fill(
+              child: ConfettiBurst(
+                particleCount:
+                    ConfettiBurst.confettiCountFor(isMilestone: a.isMilestone),
               ),
             ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: TextButton.styleFrom(
-                    backgroundColor: accent.withValues(alpha: 0.12),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    AppLocalizations l10n,
+    DailyAchievement a,
+    Color accent,
+  ) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 400),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Header(
+            // できた日はキャラクターが出るので、絵文字は調整日の雲だけ
+            emoji: WakeUpStatus.adjusted.emoji,
+            isMilestone: a.isMilestone,
+            headline: _headline(l10n),
+            previousHeadline: _previousHeadline(l10n),
+            accent: accent,
+            controller: _controller,
+            isSuccess: _isSuccess,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
+            child: Column(
+              children: [
+                _WeekStrip(
+                  achievement: a,
+                  accent: accent,
+                  controller: _controller,
+                  isSuccess: _isSuccess,
+                ),
+                const SizedBox(height: 22),
+                _Stats(
+                  achievement: a,
+                  personaType: widget.personaType,
+                  l10n: l10n,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  widget.message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.6,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(
+                  backgroundColor: accent.withValues(alpha: 0.12),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Text(
-                    _isSuccess
-                        ? l10n.achievementClose
-                        : l10n.achievementAdjustedClose,
-                    style: TextStyle(
-                      color: accent,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                ),
+                child: Text(
+                  _isSuccess
+                      ? l10n.achievementClose
+                      : l10n.achievementAdjustedClose,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }
@@ -210,13 +245,17 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.emoji,
     required this.headline,
+    required this.previousHeadline,
     required this.accent,
     required this.controller,
     required this.isSuccess,
+    required this.isMilestone,
   });
 
   final String emoji;
+  final bool isMilestone;
   final String headline;
+  final String? previousHeadline;
   final Color accent;
   final AnimationController controller;
   final bool isSuccess;
@@ -243,10 +282,13 @@ class _Header extends StatelessWidget {
             emoji: emoji,
             controller: controller,
             isSuccess: isSuccess,
+            isMilestone: isMilestone,
           ),
           const SizedBox(height: 10),
-          Text(
-            headline,
+          _RollingHeadline(
+            headline: headline,
+            previousHeadline: previousHeadline,
+            controller: controller,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
@@ -260,32 +302,91 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// 見出しの絵文字の入り方。ここだけで success / adjusted の性格の差を作る
+/// 昨日の見出しが上へ抜け、今日の見出しが下から入る（数字がめくれる）。
+///
+/// めくれている間だけ2枚を重ね、前後は1枚しかツリーに置かない。
+/// 終わった後に古い見出しが透明で残ると、読み上げ（VoiceOver）が昨日の数字も読んでしまう。
+class _RollingHeadline extends StatelessWidget {
+  const _RollingHeadline({
+    required this.headline,
+    required this.previousHeadline,
+    required this.controller,
+    required this.style,
+  });
+
+  final String headline;
+  final String? previousHeadline;
+  final AnimationController controller;
+  final TextStyle? style;
+
+  /// 絵文字が弾み終わる頃にめくり始め、今日のドットが入る前に終える
+  static const _interval = Interval(0.15, 0.5, curve: Curves.easeInOutCubic);
+
+  @override
+  Widget build(BuildContext context) {
+    final previous = previousHeadline;
+    if (previous == null || MediaQuery.of(context).disableAnimations) {
+      return Text(headline, style: style);
+    }
+
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final v = controller.value;
+        if (v <= _interval.begin) return Text(previous, style: style);
+        if (v >= _interval.end) return Text(headline, style: style);
+
+        final t = _interval.transform(v);
+        // 文字の高さぶんだけ動かす。それ以上動かすと見出しの外へはみ出して見える
+        const travel = 28.0;
+        return ClipRect(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Transform.translate(
+                offset: Offset(0, -travel * t),
+                child: Opacity(
+                  opacity: 1 - t,
+                  child: Text(previous, style: style),
+                ),
+              ),
+              Transform.translate(
+                offset: Offset(0, travel * (1 - t)),
+                child: Opacity(
+                  opacity: t,
+                  child: Text(headline, style: style),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// 見出しの主役の入り方。ここだけで success / adjusted の性格の差を作る
 class _HeaderEmoji extends StatelessWidget {
   const _HeaderEmoji({
     required this.emoji,
     required this.controller,
     required this.isSuccess,
+    required this.isMilestone,
   });
 
   final String emoji;
   final AnimationController controller;
   final bool isSuccess;
+  final bool isMilestone;
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(emoji, style: const TextStyle(fontSize: 44));
-
     if (isSuccess) {
-      // できた日は下から弾んで出る（＝勝ち取ったものが現れる）
-      return ScaleTransition(
-        scale: CurvedAnimation(
-          parent: controller,
-          curve: const Interval(0, 0.45, curve: Curves.easeOutBack),
-        ),
-        child: text,
-      );
+      // できた日は配布中のアイコンのキャラが祝いに来る（絵文字では「このアプリに祝われた」にならない）
+      return MascotBadge(progress: controller, isMilestone: isMilestone);
     }
+
+    final text = Text(emoji, style: const TextStyle(fontSize: 44));
 
     // 調整日は雲が横から流れ込む。弾ませないのは、跳ねると「出来事」になって
     // しまうため。ここで欲しいのは出来事ではなく、静かに過ぎていく時間の側
@@ -352,14 +453,25 @@ class _WeekStrip extends StatelessWidget {
   }
 
   /// 今日のマークの置かれ方。できた日は弾み、調整日はすっと収まる
-  Widget _placeToday(Widget dot) {
+  Widget _placeToday(BuildContext context, Widget dot) {
     if (isSuccess) {
-      return ScaleTransition(
+      final placed = ScaleTransition(
         scale: CurvedAnimation(
           parent: controller,
           curve: const Interval(0.5, 1, curve: Curves.elasticOut),
         ),
         child: dot,
+      );
+      if (MediaQuery.of(context).disableAnimations) return placed;
+
+      // ドットが入った瞬間に、そこから輪が広がって消える＝「ここに置かれた」の合図
+      return Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          _TodayGlow(controller: controller, color: accent),
+          placed,
+        ],
       );
     }
 
@@ -406,11 +518,55 @@ class _WeekStrip extends StatelessWidget {
             const SizedBox(height: 8),
             SizedBox(
               height: 34,
-              child: Center(child: isToday ? _placeToday(dot) : dot),
+              child: Center(
+                child: isToday ? _placeToday(context, dot) : dot,
+              ),
             ),
           ],
         );
       }),
+    );
+  }
+}
+
+/// 今日のドットの後ろで広がって消える輪。できた日だけ。
+///
+/// 広がっている間だけツリーに置く。終わった後に透明な輪を残すと、
+/// 次にこの画面を触る人（テスト・読み上げ）に意味の無い要素が見える。
+class _TodayGlow extends StatelessWidget {
+  const _TodayGlow({required this.controller, required this.color});
+
+  final AnimationController controller;
+  final Color color;
+
+  static const _interval = Interval(0.55, 1, curve: Curves.easeOut);
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final v = controller.value;
+        if (v <= _interval.begin || v >= 1) return const SizedBox.shrink();
+
+        final t = _interval.transform(v);
+        // 大きさは 28 のまま拡大で広げる。週ストリップの行の高さ（34）を押し広げない
+        return Transform.scale(
+          key: const Key('today-glow'),
+          scale: 1 + t,
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: color.withValues(alpha: 0.5 * (1 - t)),
+                width: 2,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

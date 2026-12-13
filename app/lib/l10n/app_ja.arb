@@ -100,7 +100,7 @@
     }
   },
   "achievementStart": "はじめの1日",
-  "achievementMilestone": "{count}日達成 🎉",
+  "achievementMilestone": "{count}日達成",
   "@achievementMilestone": {
     "placeholders": {
       "count": {
