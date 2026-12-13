@@ -18,7 +18,7 @@ class MascotBadge extends StatelessWidget {
     super.key,
     required this.progress,
     required this.isMilestone,
-    this.diameter = 92,
+    this.diameter = 88,
   });
 
   static const asset = 'assets/images/app_icon.png';
@@ -46,7 +46,8 @@ class MascotBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final still = MediaQuery.of(context).disableAnimations;
     final anim = still ? const AlwaysStoppedAnimation<double>(1) : progress;
-    final canvas = Size(diameter * 1.8, diameter * 1.3);
+    // 高さは丸ぶん＋跳ねるぶんだけ。余白を取りすぎると小さい画面でモーダルがはみ出す
+    final canvas = Size(diameter * 1.8, diameter * 1.14);
 
     return SizedBox.fromSize(
       size: canvas,
