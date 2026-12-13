@@ -5,6 +5,7 @@ import 'package:mobile/domain/entity/persona_type.dart';
 import 'package:mobile/domain/entity/wake_up_status.dart';
 import 'package:mobile/domain/service/daily_achievement_service.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/presentation/pages/calendar/widgets/confetti_burst.dart';
 import 'package:mobile/presentation/pages/calendar/widgets/daily_achievement_dialog.dart';
 
 void main() {
@@ -156,6 +157,65 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('8日連続'), findsOneWidget);
       expect(find.text('7日連続'), findsNothing);
+    });
+  });
+
+  group('紙吹雪', () {
+    testWidgets('できた日は紙吹雪を出す', (tester) async {
+      await tester
+          .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 5)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(ConfettiBurst), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('調整日は紙吹雪を出さない', (tester) async {
+      await tester.pumpWidget(hostOf(achievementOf(WakeUpStatus.adjusted)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(ConfettiBurst), findsNothing);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('視差効果を減らす設定では出さない', (tester) async {
+      await tester.pumpWidget(hostOf(
+        achievementOf(WakeUpStatus.success, streak: 5),
+        disableAnimations: true,
+      ));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(ConfettiBurst), findsNothing);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('紙吹雪中でも閉じるボタンが押せる', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => DailyAchievementDialog.show(
+              context: context,
+              achievement: achievementOf(WakeUpStatus.success, streak: 5),
+              personaType: PersonaType.gentle,
+              message: 'テストメッセージ',
+            ),
+            child: const Text('開く'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('開く'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(ConfettiBurst), findsOneWidget);
+
+      // 紙吹雪がまだ舞っている間に押す
+      await tester.tap(find.text('今日もいい朝'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DailyAchievementDialog), findsNothing);
     });
   });
 }

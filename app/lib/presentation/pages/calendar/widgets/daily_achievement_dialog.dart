@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entity/persona_type.dart';
 import '../../../../domain/entity/wake_up_status.dart';
 import '../../../../domain/service/daily_achievement_service.dart';
+import 'confetti_burst.dart';
 
 /// 「今日どうだったか」をお披露目するモーダル。
 ///
@@ -128,93 +129,120 @@ class _DailyAchievementDialogState extends State<DailyAchievementDialog>
         ? AppColors.warmGray
         : (a.isMilestone ? AppColors.roseDust : AppColors.primary);
 
+    // 紙吹雪はできた日だけ。調整日に降らせると「失敗扱いしない」前提が崩れる。
+    // 視差効果を減らす設定の人には、飛び散る動きそのものを出さない
+    final showConfetti =
+        _isSuccess && !MediaQuery.of(context).disableAnimations;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 400),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _Header(
-              emoji: _isSuccess
-                  ? (a.isMilestone ? '🎉' : _streakEmoji)
-                  : WakeUpStatus.adjusted.emoji,
-              headline: _headline(l10n),
-              previousHeadline: _previousHeadline(l10n),
-              accent: accent,
-              controller: _controller,
-              isSuccess: _isSuccess,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
-              child: Column(
-                children: [
-                  _WeekStrip(
-                    achievement: a,
-                    accent: accent,
-                    controller: _controller,
-                    isSuccess: _isSuccess,
-                  ),
-                  const SizedBox(height: 22),
-                  _Stats(
-                    achievement: a,
-                    personaType: widget.personaType,
-                    l10n: l10n,
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    widget.message,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.6,
-                        ),
-                  ),
-                ],
+      // カードの外まで舞わせる（カードの中に閉じ込めると小さく見える）
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          _card(context, l10n, a, accent),
+          if (showConfetti)
+            Positioned.fill(
+              child: ConfettiBurst(
+                particleCount:
+                    ConfettiBurst.confettiCountFor(isMilestone: a.isMilestone),
               ),
             ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: TextButton.styleFrom(
-                    backgroundColor: accent.withValues(alpha: 0.12),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    AppLocalizations l10n,
+    DailyAchievement a,
+    Color accent,
+  ) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 400),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Header(
+            emoji: _isSuccess
+                ? (a.isMilestone ? '🎉' : _streakEmoji)
+                : WakeUpStatus.adjusted.emoji,
+            headline: _headline(l10n),
+            previousHeadline: _previousHeadline(l10n),
+            accent: accent,
+            controller: _controller,
+            isSuccess: _isSuccess,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
+            child: Column(
+              children: [
+                _WeekStrip(
+                  achievement: a,
+                  accent: accent,
+                  controller: _controller,
+                  isSuccess: _isSuccess,
+                ),
+                const SizedBox(height: 22),
+                _Stats(
+                  achievement: a,
+                  personaType: widget.personaType,
+                  l10n: l10n,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  widget.message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.6,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(
+                  backgroundColor: accent.withValues(alpha: 0.12),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Text(
-                    _isSuccess
-                        ? l10n.achievementClose
-                        : l10n.achievementAdjustedClose,
-                    style: TextStyle(
-                      color: accent,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                ),
+                child: Text(
+                  _isSuccess
+                      ? l10n.achievementClose
+                      : l10n.achievementAdjustedClose,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }
