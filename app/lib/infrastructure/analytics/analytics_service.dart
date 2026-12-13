@@ -39,4 +39,46 @@ class AnalyticsService {
           'is_milestone': isMilestone ? 1 : 0,
         },
       );
+
+  // ── 設定の変更 ──
+  // TechEnglish の select_category / start_quiz と同じく「ユーザーが選んだもの」を残す。
+  // 目標時刻の変更は、達成率が変わったときに「時刻を緩めたから」なのかを切り分ける材料になる。
+
+  Future<void> logTargetWakeUpTimeSet({required int hour, required int minute}) =>
+      _analytics.logEvent(
+        name: 'target_wake_up_time_set',
+        parameters: {'hour': hour, 'minute': minute},
+      );
+
+  Future<void> logNotificationToggled({required bool enabled}) =>
+      _analytics.logEvent(
+        name: 'notification_toggled',
+        parameters: {'enabled': enabled ? 1 : 0},
+      );
+
+  Future<void> logNotificationTimeSet({required int hour, required int minute}) =>
+      _analytics.logEvent(
+        name: 'notification_time_set',
+        parameters: {'hour': hour, 'minute': minute},
+      );
+
+  Future<void> logPersonaSelected(String persona) => _analytics.logEvent(
+        name: 'persona_selected',
+        parameters: {'persona': persona},
+      );
+
+  /// [mbti] が null（未設定に戻した）なら 'none' で送る。
+  Future<void> logMbtiSelected(String? mbti) => _analytics.logEvent(
+        name: 'mbti_selected',
+        parameters: {'mbti': mbti ?? 'none'},
+      );
+
+  Future<void> logWeekStartSelected({required bool sunday}) =>
+      _analytics.logEvent(
+        name: 'week_start_selected',
+        parameters: {'day': sunday ? 'sunday' : 'monday'},
+      );
+
+  Future<void> logRecordsReset() =>
+      _analytics.logEvent(name: 'records_reset');
 }
