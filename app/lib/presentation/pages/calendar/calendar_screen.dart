@@ -169,6 +169,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       icon: const Icon(Icons.settings_outlined),
                       color: AppColors.textSecondary,
                       onPressed: () {
+                        ref
+                            .read(analyticsServiceProvider)
+                            .logScreenView('settings');
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => const SettingsScreen(),

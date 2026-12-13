@@ -5,6 +5,7 @@ import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../domain/entity/mbti.dart';
 import '../../../domain/entity/persona_type.dart';
+import '../../../infrastructure/di/infrastructure_providers.dart';
 import '../../providers/calendar_week_start_provider.dart';
 import '../../providers/checked_dates_provider.dart';
 import '../../providers/notification_provider.dart';
@@ -208,6 +209,9 @@ class _TargetWakeUpTimeTile extends ConsumerWidget {
             time.hour,
             time.minute,
           );
+      await ref
+          .read(analyticsServiceProvider)
+          .logTargetWakeUpTimeSet(hour: time.hour, minute: time.minute);
       if (context.mounted) {
         final timeStr =
             '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
@@ -265,6 +269,9 @@ class _PersonaTypeTile extends ConsumerWidget {
                       ref
                           .read(userProfileProvider.notifier)
                           .setPersonaType(PersonaType.gentle);
+                      ref
+                          .read(analyticsServiceProvider)
+                          .logPersonaSelected(PersonaType.gentle.name);
                     },
                   ),
                 ),
@@ -279,6 +286,9 @@ class _PersonaTypeTile extends ConsumerWidget {
                       ref
                           .read(userProfileProvider.notifier)
                           .setPersonaType(PersonaType.strict);
+                      ref
+                          .read(analyticsServiceProvider)
+                          .logPersonaSelected(PersonaType.strict.name);
                     },
                   ),
                 ),
@@ -389,6 +399,10 @@ class _MbtiTile extends ConsumerWidget {
 
     if (selected != null || selected != currentMbti) {
       await ref.read(userProfileProvider.notifier).setMbti(selected);
+    }
+    // 値が実際に変わったときだけ送る（同じ値で閉じたときは送らない）
+    if (selected != currentMbti) {
+      await ref.read(analyticsServiceProvider).logMbtiSelected(selected?.name);
     }
   }
 }
@@ -612,6 +626,7 @@ class _NotificationSwitch extends ConsumerWidget {
           onChanged: (value) {
             AppHaptics.selection();
             ref.read(notificationProvider.notifier).setEnabled(value);
+            ref.read(analyticsServiceProvider).logNotificationToggled(enabled: value);
           },
           title: Text(
             l10n.notificationEnable,
@@ -700,6 +715,9 @@ class _NotificationTimeTile extends ConsumerWidget {
     if (time != null && context.mounted) {
       AppHaptics.commit();
       await ref.read(notificationProvider.notifier).setTime(time.hour, time.minute);
+      await ref
+          .read(analyticsServiceProvider)
+          .logNotificationTimeSet(hour: time.hour, minute: time.minute);
     }
   }
 }
@@ -737,6 +755,9 @@ class _CalendarWeekStartTile extends ConsumerWidget {
                       ref
                           .read(calendarWeekStartSundayProvider.notifier)
                           .setWeekStartSunday(true);
+                      ref
+                          .read(analyticsServiceProvider)
+                          .logWeekStartSelected(sunday: true);
                     },
                   ),
                 ),
@@ -750,6 +771,9 @@ class _CalendarWeekStartTile extends ConsumerWidget {
                       ref
                           .read(calendarWeekStartSundayProvider.notifier)
                           .setWeekStartSunday(false);
+                      ref
+                          .read(analyticsServiceProvider)
+                          .logWeekStartSelected(sunday: false);
                     },
                   ),
                 ),
@@ -849,6 +873,7 @@ class _ResetDataTile extends ConsumerWidget {
     if (ok == true && context.mounted) {
       AppHaptics.commit();
       await ref.read(checkedDatesProvider.notifier).clearAll();
+      await ref.read(analyticsServiceProvider).logRecordsReset();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.resetDone)),

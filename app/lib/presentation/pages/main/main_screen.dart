@@ -20,6 +20,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   int _currentIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // 起動直後の calendar を数える。タブ切替時だけだと最初の画面が抜ける。
+    ref.read(analyticsServiceProvider).logScreenView(_screenNames[_currentIndex]);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
