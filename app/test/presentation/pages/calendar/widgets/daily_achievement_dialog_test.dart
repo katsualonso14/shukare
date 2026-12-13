@@ -218,4 +218,33 @@ void main() {
       expect(find.byType(DailyAchievementDialog), findsNothing);
     });
   });
+
+  group('今日のドットの光の輪', () {
+    const glow = Key('today-glow');
+
+    testWidgets('できた日は今日のドットに光の輪が出る', (tester) async {
+      await tester
+          .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 5)));
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(find.byKey(glow), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('調整日は光の輪を出さない', (tester) async {
+      await tester.pumpWidget(hostOf(achievementOf(WakeUpStatus.adjusted)));
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(find.byKey(glow), findsNothing);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('視差効果を減らす設定では光の輪を出さない', (tester) async {
+      await tester.pumpWidget(hostOf(
+        achievementOf(WakeUpStatus.success, streak: 5),
+        disableAnimations: true,
+      ));
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(find.byKey(glow), findsNothing);
+      await tester.pumpAndSettle();
+    });
+  });
 }

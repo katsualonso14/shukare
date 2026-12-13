@@ -461,14 +461,25 @@ class _WeekStrip extends StatelessWidget {
   }
 
   /// 今日のマークの置かれ方。できた日は弾み、調整日はすっと収まる
-  Widget _placeToday(Widget dot) {
+  Widget _placeToday(BuildContext context, Widget dot) {
     if (isSuccess) {
-      return ScaleTransition(
+      final placed = ScaleTransition(
         scale: CurvedAnimation(
           parent: controller,
           curve: const Interval(0.5, 1, curve: Curves.elasticOut),
         ),
         child: dot,
+      );
+      if (MediaQuery.of(context).disableAnimations) return placed;
+
+      // ドットが入った瞬間に、そこから輪が広がって消える＝「ここに置かれた」の合図
+      return Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          _TodayGlow(controller: controller, color: accent),
+          placed,
+        ],
       );
     }
 
@@ -515,11 +526,55 @@ class _WeekStrip extends StatelessWidget {
             const SizedBox(height: 8),
             SizedBox(
               height: 34,
-              child: Center(child: isToday ? _placeToday(dot) : dot),
+              child: Center(
+                child: isToday ? _placeToday(context, dot) : dot,
+              ),
             ),
           ],
         );
       }),
+    );
+  }
+}
+
+/// 今日のドットの後ろで広がって消える輪。できた日だけ。
+///
+/// 広がっている間だけツリーに置く。終わった後に透明な輪を残すと、
+/// 次にこの画面を触る人（テスト・読み上げ）に意味の無い要素が見える。
+class _TodayGlow extends StatelessWidget {
+  const _TodayGlow({required this.controller, required this.color});
+
+  final AnimationController controller;
+  final Color color;
+
+  static const _interval = Interval(0.55, 1, curve: Curves.easeOut);
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final v = controller.value;
+        if (v <= _interval.begin || v >= 1) return const SizedBox.shrink();
+
+        final t = _interval.transform(v);
+        // 大きさは 28 のまま拡大で広げる。週ストリップの行の高さ（34）を押し広げない
+        return Transform.scale(
+          key: const Key('today-glow'),
+          scale: 1 + t,
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: color.withValues(alpha: 0.5 * (1 - t)),
+                width: 2,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
