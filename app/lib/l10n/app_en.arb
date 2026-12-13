@@ -100,7 +100,7 @@
     }
   },
   "achievementStart": "Day one",
-  "achievementMilestone": "{count} days 🎉",
+  "achievementMilestone": "{count} days strong",
   "@achievementMilestone": {
     "placeholders": {
       "count": {

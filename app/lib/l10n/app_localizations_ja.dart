@@ -206,7 +206,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String achievementMilestone(int count) {
-    return '$count日達成 🎉';
+    return '$count日達成';
   }
 
   @override

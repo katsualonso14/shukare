@@ -8,6 +8,7 @@ import '../../../../domain/entity/persona_type.dart';
 import '../../../../domain/entity/wake_up_status.dart';
 import '../../../../domain/service/daily_achievement_service.dart';
 import 'confetti_burst.dart';
+import 'waking_mascot.dart';
 
 /// 「今日どうだったか」をお披露目するモーダル。
 ///
@@ -91,14 +92,6 @@ class _DailyAchievementDialogState extends State<DailyAchievementDialog>
     super.dispose();
   }
 
-  /// 既存の _DailyFeedbackCard と同じ育ち方の絵文字を使う（表現を揃える）
-  String get _streakEmoji {
-    final n = widget.achievement.streak;
-    if (n >= 30) return '🌳';
-    if (n >= 2) return '🌿';
-    return '🌱';
-  }
-
   String _headline(AppLocalizations l10n) {
     final a = widget.achievement;
     if (!_isSuccess) return l10n.achievementAdjusted;
@@ -177,9 +170,9 @@ class _DailyAchievementDialogState extends State<DailyAchievementDialog>
         mainAxisSize: MainAxisSize.min,
         children: [
           _Header(
-            emoji: _isSuccess
-                ? (a.isMilestone ? '🎉' : _streakEmoji)
-                : WakeUpStatus.adjusted.emoji,
+            // できた日はキャラクターが出るので、絵文字は調整日の雲だけ
+            emoji: WakeUpStatus.adjusted.emoji,
+            isMilestone: a.isMilestone,
             headline: _headline(l10n),
             previousHeadline: _previousHeadline(l10n),
             accent: accent,
@@ -256,9 +249,11 @@ class _Header extends StatelessWidget {
     required this.accent,
     required this.controller,
     required this.isSuccess,
+    required this.isMilestone,
   });
 
   final String emoji;
+  final bool isMilestone;
   final String headline;
   final String? previousHeadline;
   final Color accent;
@@ -287,6 +282,7 @@ class _Header extends StatelessWidget {
             emoji: emoji,
             controller: controller,
             isSuccess: isSuccess,
+            isMilestone: isMilestone,
           ),
           const SizedBox(height: 10),
           _RollingHeadline(
@@ -369,32 +365,28 @@ class _RollingHeadline extends StatelessWidget {
   }
 }
 
-/// 見出しの絵文字の入り方。ここだけで success / adjusted の性格の差を作る
+/// 見出しの主役の入り方。ここだけで success / adjusted の性格の差を作る
 class _HeaderEmoji extends StatelessWidget {
   const _HeaderEmoji({
     required this.emoji,
     required this.controller,
     required this.isSuccess,
+    required this.isMilestone,
   });
 
   final String emoji;
   final AnimationController controller;
   final bool isSuccess;
+  final bool isMilestone;
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(emoji, style: const TextStyle(fontSize: 44));
-
     if (isSuccess) {
-      // できた日は下から弾んで出る（＝勝ち取ったものが現れる）
-      return ScaleTransition(
-        scale: CurvedAnimation(
-          parent: controller,
-          curve: const Interval(0, 0.45, curve: Curves.easeOutBack),
-        ),
-        child: text,
-      );
+      // できた日はアプリのキャラクターが目を覚ます（絵文字では「このアプリに祝われた」にならない）
+      return WakingMascot(progress: controller, isMilestone: isMilestone);
     }
+
+    final text = Text(emoji, style: const TextStyle(fontSize: 44));
 
     // 調整日は雲が横から流れ込む。弾ませないのは、跳ねると「出来事」になって
     // しまうため。ここで欲しいのは出来事ではなく、静かに過ぎていく時間の側

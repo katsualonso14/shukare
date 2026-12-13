@@ -7,6 +7,7 @@ import 'package:mobile/domain/service/daily_achievement_service.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/presentation/pages/calendar/widgets/confetti_burst.dart';
 import 'package:mobile/presentation/pages/calendar/widgets/daily_achievement_dialog.dart';
+import 'package:mobile/presentation/pages/calendar/widgets/waking_mascot.dart';
 
 void main() {
   // 2024-01-17 は水曜日
@@ -91,7 +92,7 @@ void main() {
         .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 3)));
     await tester.pumpAndSettle();
 
-    expect(find.text('3日達成 🎉'), findsOneWidget); // streak 3 は節目
+    expect(find.text('3日達成'), findsOneWidget); // streak 3 は節目
     expect(find.text('今日もいい朝'), findsOneWidget);
     expect(find.text('今日は調整日'), findsNothing);
   });
@@ -138,7 +139,7 @@ void main() {
       expect(find.text('6日連続'), findsOneWidget);
 
       await tester.pumpAndSettle();
-      expect(find.text('7日達成 🎉'), findsOneWidget);
+      expect(find.text('7日達成'), findsOneWidget);
       expect(find.text('6日連続'), findsNothing);
     });
 
@@ -245,6 +246,24 @@ void main() {
       await tester.pump(const Duration(milliseconds: 800));
       expect(find.byKey(glow), findsNothing);
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('祝うキャラクター', () {
+    testWidgets('できた日は絵文字でなくキャラクターが出る', (tester) async {
+      await tester
+          .pumpWidget(hostOf(achievementOf(WakeUpStatus.success, streak: 7)));
+      await tester.pumpAndSettle();
+      expect(find.byType(WakingMascot), findsOneWidget);
+      expect(find.textContaining('🎉'), findsNothing);
+      expect(find.text('🌿'), findsNothing);
+    });
+
+    testWidgets('調整日はキャラクターを出さず雲のまま', (tester) async {
+      await tester.pumpWidget(hostOf(achievementOf(WakeUpStatus.adjusted)));
+      await tester.pumpAndSettle();
+      expect(find.byType(WakingMascot), findsNothing);
+      expect(find.text(WakeUpStatus.adjusted.emoji), findsNWidgets(2));
     });
   });
 }

@@ -473,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @achievementMilestone.
   ///
   /// In en, this message translates to:
-  /// **'{count} days 🎉'**
+  /// **'{count} days strong'**
   String achievementMilestone(int count);
 
   /// No description provided for @achievementWokeAt.
