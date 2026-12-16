@@ -14,14 +14,9 @@ void main() async {
   await initializeDateFormatting('ja');
   final prefs = await SharedPreferences.getInstance();
 
-  final scheduleDatasource = NotificationScheduleDatasource();
-  await scheduleDatasource.initialize();
-  final enabled = prefs.getBool('notification_enabled') ?? true;
-  if (enabled) {
-    final hour = prefs.getInt('notification_hour') ?? 20;
-    final minute = prefs.getInt('notification_minute') ?? 0;
-    await scheduleDatasource.scheduleDaily(hour: hour, minute: minute);
-  }
+  // 通知の予約はここではしない。今日の記録（起動時の自動判定）が出揃ってから
+  // MainScreen が予約し直す（記録済みの日に鳴らさないため）。
+  await NotificationScheduleDatasource().initialize();
 
   runApp(
     ProviderScope(

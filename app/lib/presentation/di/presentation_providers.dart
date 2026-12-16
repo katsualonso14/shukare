@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/service/daily_achievement_service.dart';
 import '../../domain/service/weekly_report_service.dart';
+import '../../domain/usecase/reschedule_reminder_usecase.dart';
 import '../../domain/usecase/clear_checked_dates_usecase.dart';
 import '../../domain/usecase/get_checked_dates_usecase.dart';
 import '../../domain/usecase/get_notification_settings_usecase.dart';
@@ -39,6 +40,13 @@ final getNotificationSettingsUsecaseProvider =
 final setNotificationSettingsUsecaseProvider =
     Provider<SetNotificationSettingsUsecase>((ref) {
   return SetNotificationSettingsUsecase(
+    ref.watch(notificationSettingsRepositoryProvider),
+  );
+});
+
+final rescheduleReminderUsecaseProvider =
+    Provider<RescheduleReminderUsecase>((ref) {
+  return RescheduleReminderUsecase(
     ref.watch(notificationSettingsRepositoryProvider),
   );
 });
