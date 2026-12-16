@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @navStats.
   ///
   /// In en, this message translates to:
-  /// **'Stats'**
+  /// **'Report'**
   String get navStats;
 
   /// No description provided for @weeklyRecordTitle.
@@ -541,6 +541,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get weeklyReportButtonStrict;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportTitle;
+
+  /// No description provided for @reportMonthSection.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get reportMonthSection;
+
+  /// No description provided for @reportWeekSection.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get reportWeekSection;
+
+  /// No description provided for @reportVsLastMonthUp.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points}pt vs. the same point last month'**
+  String reportVsLastMonthUp(int points);
+
+  /// No description provided for @reportVsLastMonthDown.
+  ///
+  /// In en, this message translates to:
+  /// **'−{points}pt vs. the same point last month'**
+  String reportVsLastMonthDown(int points);
+
+  /// No description provided for @reportVsLastMonthSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same pace as the same point last month'**
+  String get reportVsLastMonthSame;
+
+  /// No description provided for @reportVsLastMonthNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No records from last month to compare yet'**
+  String get reportVsLastMonthNoData;
+
+  /// No description provided for @reportWakeTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake-up time'**
+  String get reportWakeTimeTitle;
+
+  /// No description provided for @reportTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get reportTargetLabel;
+
+  /// No description provided for @reportAverageWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Average {time}'**
+  String reportAverageWake(String time);
+
+  /// No description provided for @reportEarlierThanLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min earlier than last month'**
+  String reportEarlierThanLastMonth(int minutes);
+
+  /// No description provided for @reportLaterThanLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min later than last month'**
+  String reportLaterThanLastMonth(int minutes);
+
+  /// No description provided for @reportSameAsLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as last month'**
+  String get reportSameAsLastMonth;
+
+  /// No description provided for @reportNoWakeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No wake-up times logged this month yet'**
+  String get reportNoWakeTime;
+
+  /// No description provided for @reportWeekdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Success rate by weekday (last 8 weeks)'**
+  String get reportWeekdayTitle;
+
+  /// No description provided for @reportWeekdayInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'You do best on {best}, and {weak} tends to slip.'**
+  String reportWeekdayInsight(String best, String weak);
+
+  /// No description provided for @reportWeekdayNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep logging and your weekday pattern will show up here.'**
+  String get reportWeekdayNotEnough;
+
+  /// No description provided for @reportWeekdayEven.
+  ///
+  /// In en, this message translates to:
+  /// **'No big differences between weekdays.'**
+  String get reportWeekdayEven;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you log today?'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the calendar and log this morning\'s wake-up.'**
+  String get reminderBody;
 }
 
 class _AppLocalizationsDelegate

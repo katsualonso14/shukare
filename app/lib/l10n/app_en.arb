@@ -67,7 +67,7 @@
   "confirm": "Set",
   "loadError": "Failed to load",
   "navCalendar": "Calendar",
-  "navStats": "Stats",
+  "navStats": "Report",
   "weeklyRecordTitle": "This week",
   "weekdayMon": "Mon",
   "weekdayTue": "Tue",
@@ -142,5 +142,70 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportTitle": "Report",
+  "reportMonthSection": "This month",
+  "reportWeekSection": "This week",
+  "reportVsLastMonthUp": "+{points}pt vs. the same point last month",
+  "@reportVsLastMonthUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "reportVsLastMonthDown": "−{points}pt vs. the same point last month",
+  "@reportVsLastMonthDown": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "reportVsLastMonthSame": "Same pace as the same point last month",
+  "reportVsLastMonthNoData": "No records from last month to compare yet",
+  "reportWakeTimeTitle": "Wake-up time",
+  "reportTargetLabel": "Goal",
+  "reportAverageWake": "Average {time}",
+  "@reportAverageWake": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportEarlierThanLastMonth": "{minutes} min earlier than last month",
+  "@reportEarlierThanLastMonth": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reportLaterThanLastMonth": "{minutes} min later than last month",
+  "@reportLaterThanLastMonth": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reportSameAsLastMonth": "About the same as last month",
+  "reportNoWakeTime": "No wake-up times logged this month yet",
+  "reportWeekdayTitle": "Success rate by weekday (last 8 weeks)",
+  "reportWeekdayInsight": "You do best on {best}, and {weak} tends to slip.",
+  "@reportWeekdayInsight": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "weak": {
+        "type": "String"
+      }
+    }
+  },
+  "reportWeekdayNotEnough": "Keep logging and your weekday pattern will show up here.",
+  "reportWeekdayEven": "No big differences between weekdays.",
+  "reminderTitle": "Did you log today?",
+  "reminderBody": "Open the calendar and log this morning's wake-up."
 }

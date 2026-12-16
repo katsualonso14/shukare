@@ -147,7 +147,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCalendar => 'Calendar';
 
   @override
-  String get navStats => 'Stats';
+  String get navStats => 'Report';
 
   @override
   String get weeklyRecordTitle => 'This week';
@@ -250,4 +250,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weeklyReportButtonStrict => 'Got it';
+
+  @override
+  String get reportTitle => 'Report';
+
+  @override
+  String get reportMonthSection => 'This month';
+
+  @override
+  String get reportWeekSection => 'This week';
+
+  @override
+  String reportVsLastMonthUp(int points) {
+    return '+${points}pt vs. the same point last month';
+  }
+
+  @override
+  String reportVsLastMonthDown(int points) {
+    return '−${points}pt vs. the same point last month';
+  }
+
+  @override
+  String get reportVsLastMonthSame => 'Same pace as the same point last month';
+
+  @override
+  String get reportVsLastMonthNoData =>
+      'No records from last month to compare yet';
+
+  @override
+  String get reportWakeTimeTitle => 'Wake-up time';
+
+  @override
+  String get reportTargetLabel => 'Goal';
+
+  @override
+  String reportAverageWake(String time) {
+    return 'Average $time';
+  }
+
+  @override
+  String reportEarlierThanLastMonth(int minutes) {
+    return '$minutes min earlier than last month';
+  }
+
+  @override
+  String reportLaterThanLastMonth(int minutes) {
+    return '$minutes min later than last month';
+  }
+
+  @override
+  String get reportSameAsLastMonth => 'About the same as last month';
+
+  @override
+  String get reportNoWakeTime => 'No wake-up times logged this month yet';
+
+  @override
+  String get reportWeekdayTitle => 'Success rate by weekday (last 8 weeks)';
+
+  @override
+  String reportWeekdayInsight(String best, String weak) {
+    return 'You do best on $best, and $weak tends to slip.';
+  }
+
+  @override
+  String get reportWeekdayNotEnough =>
+      'Keep logging and your weekday pattern will show up here.';
+
+  @override
+  String get reportWeekdayEven => 'No big differences between weekdays.';
+
+  @override
+  String get reminderTitle => 'Did you log today?';
+
+  @override
+  String get reminderBody =>
+      'Open the calendar and log this morning\'s wake-up.';
 }

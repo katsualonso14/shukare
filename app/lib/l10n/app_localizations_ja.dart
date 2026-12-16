@@ -144,7 +144,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navCalendar => 'カレンダー';
 
   @override
-  String get navStats => 'データ';
+  String get navStats => 'レポート';
 
   @override
   String get weeklyRecordTitle => '今週の記録';
@@ -247,4 +247,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get weeklyReportButtonStrict => '確認した';
+
+  @override
+  String get reportTitle => 'レポート';
+
+  @override
+  String get reportMonthSection => '今月';
+
+  @override
+  String get reportWeekSection => '今週';
+
+  @override
+  String reportVsLastMonthUp(int points) {
+    return '先月の同じ時期より +${points}pt';
+  }
+
+  @override
+  String reportVsLastMonthDown(int points) {
+    return '先月の同じ時期より −${points}pt';
+  }
+
+  @override
+  String get reportVsLastMonthSame => '先月の同じ時期と同じペース';
+
+  @override
+  String get reportVsLastMonthNoData => '比べられる先月の記録はまだありません';
+
+  @override
+  String get reportWakeTimeTitle => '起床時刻の推移';
+
+  @override
+  String get reportTargetLabel => '目標';
+
+  @override
+  String reportAverageWake(String time) {
+    return '平均 $time';
+  }
+
+  @override
+  String reportEarlierThanLastMonth(int minutes) {
+    return '先月より$minutes分早起き';
+  }
+
+  @override
+  String reportLaterThanLastMonth(int minutes) {
+    return '先月より$minutes分遅め';
+  }
+
+  @override
+  String get reportSameAsLastMonth => '先月とほぼ同じ時刻';
+
+  @override
+  String get reportNoWakeTime => '今月の起床時刻の記録はまだありません';
+
+  @override
+  String get reportWeekdayTitle => '曜日ごとの達成率（直近8週）';
+
+  @override
+  String reportWeekdayInsight(String best, String weak) {
+    return '$best曜日が得意で、$weak曜日は崩れやすい傾向です';
+  }
+
+  @override
+  String get reportWeekdayNotEnough => '記録がたまると、曜日ごとの傾向がここに出てきます';
+
+  @override
+  String get reportWeekdayEven => '曜日による大きな差はありません';
+
+  @override
+  String get reminderTitle => '今日の記録はつけましたか？';
+
+  @override
+  String get reminderBody => 'カレンダーを開いて、今日の早起きを記録しましょう。';
 }
