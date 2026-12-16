@@ -48,52 +48,61 @@ class NotificationScheduleDatasource {
 
   void _onSelect(NotificationResponse response) {}
 
-  Future<void> scheduleDaily({required int hour, required int minute}) async {
+  /// 旧版（〜1.1.6）が使っていた毎日リピートの通知 id
+  static const int _legacyDailyId = 0;
+
+  /// 日別に予約するリマインドの id の先頭（100, 101, …）
+  static const int _reminderBaseId = 100;
+
+  /// 予約しうるリマインドの最大件数（iOS の保留上限 64 より十分小さく）
+  static const int _maxReminders = 31;
+
+  /// 「今日の記録はつけましたか？」を [dates] の日時に1件ずつ予約する
+  ///
+  /// 既存のリマインド（旧版の毎日リピートを含む）はすべて取り消してから積み直す。
+  Future<void> scheduleReminders({
+    required List<DateTime> dates,
+    required String title,
+    required String body,
+  }) async {
     await initialize();
+    await cancelReminders();
 
-    const id = 0;
-    await _plugin.zonedSchedule(
-      id,
-      '今日も、少しだけ。',
-      'カレンダーを開いて、今日の分にチェックを。',
-      _nextDaily(hour, minute),
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channel.id,
-          _channel.name,
-          channelDescription: _channel.description,
-          importance: Importance.low,
-          priority: Priority.min,
-        ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentSound: false,
-        ),
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channel.id,
+        _channel.name,
+        channelDescription: _channel.description,
+        importance: Importance.low,
+        priority: Priority.min,
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time,
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentSound: false,
+      ),
     );
-  }
 
-  static tz.TZDateTime _nextDaily(int hour, int minute) {
-    final now = tz.TZDateTime.now(tz.local);
-    var next = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      hour,
-      minute,
-    );
-    if (next.isBefore(now)) {
-      next = next.add(const Duration(days: 1));
+    for (var i = 0; i < dates.length && i < _maxReminders; i++) {
+      final d = dates[i];
+      await _plugin.zonedSchedule(
+        _reminderBaseId + i,
+        title,
+        body,
+        tz.TZDateTime(tz.local, d.year, d.month, d.day, d.hour, d.minute),
+        details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
     }
-    return next;
   }
 
-  Future<void> cancelDaily() async {
-    await _plugin.cancel(0);
+  /// 予約済みのリマインドをすべて取り消す
+  Future<void> cancelReminders() async {
+    await initialize();
+    await _plugin.cancel(_legacyDailyId);
+    for (var i = 0; i < _maxReminders; i++) {
+      await _plugin.cancel(_reminderBaseId + i);
+    }
   }
 }

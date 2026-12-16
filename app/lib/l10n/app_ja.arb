@@ -67,7 +67,7 @@
   "confirm": "設定",
   "loadError": "読み込みに失敗しました",
   "navCalendar": "カレンダー",
-  "navStats": "データ",
+  "navStats": "レポート",
   "weeklyRecordTitle": "今週の記録",
   "weekdayMon": "月",
   "weekdayTue": "火",
@@ -142,5 +142,70 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportTitle": "レポート",
+  "reportMonthSection": "今月",
+  "reportWeekSection": "今週",
+  "reportVsLastMonthUp": "先月の同じ時期より +{points}pt",
+  "@reportVsLastMonthUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "reportVsLastMonthDown": "先月の同じ時期より −{points}pt",
+  "@reportVsLastMonthDown": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "reportVsLastMonthSame": "先月の同じ時期と同じペース",
+  "reportVsLastMonthNoData": "比べられる先月の記録はまだありません",
+  "reportWakeTimeTitle": "起床時刻の推移",
+  "reportTargetLabel": "目標",
+  "reportAverageWake": "平均 {time}",
+  "@reportAverageWake": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportEarlierThanLastMonth": "先月より{minutes}分早起き",
+  "@reportEarlierThanLastMonth": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reportLaterThanLastMonth": "先月より{minutes}分遅め",
+  "@reportLaterThanLastMonth": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reportSameAsLastMonth": "先月とほぼ同じ時刻",
+  "reportNoWakeTime": "今月の起床時刻の記録はまだありません",
+  "reportWeekdayTitle": "曜日ごとの達成率（直近8週）",
+  "reportWeekdayInsight": "{best}曜日が得意で、{weak}曜日は崩れやすい傾向です",
+  "@reportWeekdayInsight": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "weak": {
+        "type": "String"
+      }
+    }
+  },
+  "reportWeekdayNotEnough": "記録がたまると、曜日ごとの傾向がここに出てきます",
+  "reportWeekdayEven": "曜日による大きな差はありません",
+  "reminderTitle": "今日の記録はつけましたか？",
+  "reminderBody": "カレンダーを開いて、今日の早起きを記録しましょう。"
 }

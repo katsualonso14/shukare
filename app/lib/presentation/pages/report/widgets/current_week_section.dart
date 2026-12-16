@@ -6,49 +6,14 @@ import 'package:intl/intl.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../domain/entity/wake_up_status.dart';
-import '../../../domain/service/weekly_report_service.dart';
-import '../../providers/user_profile_provider.dart';
-import '../../providers/weekly_report_provider.dart';
+import '../../../../domain/entity/wake_up_status.dart';
+import '../../../../domain/service/weekly_report_service.dart';
+import '../../../providers/user_profile_provider.dart';
+import '../../../providers/weekly_report_provider.dart';
 
-class WeeklyStatsScreen extends ConsumerWidget {
-  const WeeklyStatsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final reportAsync = ref.watch(currentWeekReportProvider);
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        title: Text(
-          l10n.weeklyRecordTitle,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: reportAsync.when(
-        data: (report) => _StatsBody(report: report),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Text('$e', style: const TextStyle(color: AppColors.textSecondary)),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatsBody extends ConsumerWidget {
-  const _StatsBody({required this.report});
+/// レポート画面の「今週」セクション（1.1.6 までの「今週の記録」画面の中身）
+class CurrentWeekSection extends ConsumerWidget {
+  const CurrentWeekSection({super.key, required this.report});
 
   final WeeklyReport report;
 
@@ -66,9 +31,7 @@ class _StatsBody extends ConsumerWidget {
     final level = ref.watch(currentWeekLevelProvider(report));
     final ratePercent = (report.successRate * 100).round();
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 48),
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Center(
@@ -82,7 +45,7 @@ class _StatsBody extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _AchievementCard(
+          AchievementCard(
             level: level,
             title: title,
             subtitle: subtitle,
@@ -94,21 +57,26 @@ class _StatsBody extends ConsumerWidget {
           const SizedBox(height: 16),
           _StatsRow(report: report, l10n: l10n),
           const SizedBox(height: 20),
-          _MessageCard(message: message),
+          MessageCard(message: message),
         ],
-      ),
     );
   }
 }
 
-class _AchievementCard extends StatelessWidget {
-  const _AchievementCard({
+/// 達成度のカード（絵文字・タイトル・ドーナツ）。今月と今週で共用
+class AchievementCard extends StatelessWidget {
+  const AchievementCard({
+    super.key,
     required this.level,
     required this.title,
     required this.subtitle,
     required this.ratePercent,
     required this.successRate,
+    this.footer,
   });
+
+  /// ドーナツの下に足す行（今月カードの「先月比」など）
+  final Widget? footer;
 
   final int level;
   final String title;
@@ -116,7 +84,10 @@ class _AchievementCard extends StatelessWidget {
   final int ratePercent;
   final double successRate;
 
-  Color _color() {
+  Color _color() => levelColor(level);
+
+  /// 達成レベル（1〜5）の色。グラフ側でも同じ色を使う
+  static Color levelColor(int level) {
     switch (level) {
       case 5:
         return AppColors.primary;
@@ -184,6 +155,10 @@ class _AchievementCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           _DonutChart(rate: successRate, color: color, ratePercent: ratePercent),
+          if (footer != null) ...[
+            const SizedBox(height: 16),
+            footer!,
+          ],
         ],
       ),
     );
@@ -521,8 +496,8 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _MessageCard extends StatelessWidget {
-  const _MessageCard({required this.message});
+class MessageCard extends StatelessWidget {
+  const MessageCard({super.key, required this.message});
 
   final String message;
 
