@@ -23,6 +23,10 @@ class NotificationSettingsRepositoryImpl
 
   static const _planner = ReminderPlanner();
 
+  /// 予約し直しを1本の列に並べる。起動・復帰・記録の変更が重なっても、
+  /// 古い状態を読んだ側があとから予約を上書きしないようにする。
+  Future<void> _queue = Future.value();
+
   @override
   Future<NotificationSettings> get() async {
     return _preference.getNotificationSettings();
@@ -43,7 +47,13 @@ class NotificationSettingsRepositoryImpl
   @override
   Future<void> reschedule() => _apply();
 
-  Future<void> _apply() async {
+  Future<void> _apply() {
+    final next = _queue.catchError((_) {}).then((_) => _applyNow());
+    _queue = next;
+    return next;
+  }
+
+  Future<void> _applyNow() async {
     final settings = _preference.getNotificationSettings();
     if (!settings.enabled) {
       await _schedule.cancelReminders();
